@@ -44,20 +44,6 @@
 
   var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Marquee dell'hero: scorre solo se c'è modo di fermarlo (WCAG 2.2.2)
-  var hero = document.querySelector('.hero');
-  var marquee = document.querySelector('.hero-marquee');
-  var motionBtn = document.querySelector('.marquee-toggle');
-  if (hero && marquee && motionBtn && !prefersReduced) {
-    var motionLabel = motionBtn.querySelector('.visually-hidden');
-    marquee.classList.add('is-animated');
-    motionBtn.hidden = false;
-    motionBtn.addEventListener('click', function () {
-      var paused = hero.classList.toggle('is-motion-paused');
-      motionLabel.textContent = paused ? 'Riprendi le animazioni' : 'Metti in pausa le animazioni';
-    });
-  }
-
   // Reveal on scroll (rispetta reduced-motion)
   if (!prefersReduced && 'IntersectionObserver' in window) {
     var targets = document.querySelectorAll(
