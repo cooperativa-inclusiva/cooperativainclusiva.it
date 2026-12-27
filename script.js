@@ -47,7 +47,7 @@
   // Reveal on scroll (rispetta reduced-motion)
   if (!prefersReduced && 'IntersectionObserver' in window) {
     var targets = document.querySelectorAll(
-      '.section-tag, .section-title, .section-body, .kpi-list, .card, .principle, .step, .method-goal, .manifesto-title, .manifesto-text, .contact, .footer-cols'
+      '.section-tag, .section-title, .section-body, .kpi-list, .card, .step, .method-goal, .manifesto-title, .manifesto-text, .contact, .footer-cols'
     );
     targets.forEach(function (el) { el.classList.add('reveal'); });
 
