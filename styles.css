@@ -392,6 +392,13 @@ strong { font-weight: 700; }
   border-color: rgba(244,245,243,.45);
 }
 .btn-ghost:hover { background: rgba(244,245,243,.1); border-color: var(--ice); }
+/* Pulsante scuro, per i fondi chiari e per il giallo */
+.btn-dark {
+  background: var(--petrol);
+  color: var(--ice);
+}
+.btn-dark:hover { background: var(--petrol-dark); }
+.section-cta { margin: clamp(1.75rem, 3vw, 2.5rem) 0 0; }
 .btn-arrow { transition: transform .25s var(--ease); }
 .btn:hover .btn-arrow { transform: translateX(4px); }
 
@@ -1041,19 +1048,21 @@ strong { font-weight: 700; }
   line-height: 1.55;
   color: rgba(11,42,49,.78);
   max-width: 56ch;
-  margin: 0 0 clamp(2rem, 4vw, 3rem);
+  margin: 0;
 }
+.contact-cta { margin: 1.75rem 0 clamp(2rem, 4vw, 3rem); }
+.contact-hint { margin: 1rem 0 0; font-size: .95rem; line-height: 1.5; color: rgba(11,42,49,.78); max-width: 46ch; }
+
 @media (min-width: 901px) {
   .contact {
     display: grid;
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     column-gap: clamp(2.5rem, 6vw, 6rem);
   }
-  /* "vostro progetto." deve stare su una riga nella colonna di sinistra */
-  .contact-title { font-size: clamp(2.4rem, 5.6vw, 4.75rem); }
+  /* "un'analisi gratuita." deve stare su una riga nella colonna di sinistra */
+  .contact-title { font-size: clamp(2.4rem, 4.6vw, 3.9rem); }
   .contact > * { grid-column: 1; }
-  .contact > .contact-list { grid-column: 2; grid-row: 1 / span 3; align-self: end; }
-  .contact-lead { margin-bottom: 0; }
+  .contact > .contact-list { grid-column: 2; grid-row: 1 / span 4; align-self: end; }
 }
 
 .contact-item {
