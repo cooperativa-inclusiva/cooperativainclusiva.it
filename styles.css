@@ -575,6 +575,13 @@ strong { font-weight: 700; }
   color: rgba(244,245,243,.78);
   line-height: 1.4;
 }
+/* Variante a parole (non numeri): corpo più piccolo, sta su una riga */
+.kpi-list--words .kpi-num { font-size: clamp(1.4rem, 2.3vw, 1.9rem); line-height: 1.15; }
+.kpi-list--words .kpi-lbl { font-size: 1rem; }
+/* Blocco secondario dentro una sezione scura */
+.section-aside { margin-top: 3rem; padding-top: 2.5rem; border-top: 1px solid rgba(244,245,243,.18); }
+.section-aside-title { font-size: clamp(1.25rem, 2vw, 1.6rem); font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; margin: 0 0 1rem; color: var(--ice); }
+
 
 /* ============================================================= */
 /* RISULTATI — prima e dopo la formazione                        */
