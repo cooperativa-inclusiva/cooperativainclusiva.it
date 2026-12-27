@@ -63,6 +63,18 @@
     targets.forEach(function (el) { io.observe(el); });
   }
 
+  // Scadenze ricorrenti: mette in evidenza la prossima
+  var deadlines = document.querySelectorAll('.deadline[data-month]');
+  if (deadlines.length) {
+    var now = new Date(), best = null, bestT = Infinity;
+    deadlines.forEach(function (el) {
+      var t = new Date(now.getFullYear(), el.getAttribute('data-month') - 1, +el.getAttribute('data-day'), 23, 59, 59);
+      if (t < now) t.setFullYear(t.getFullYear() + 1);
+      if (t - now < bestT) { bestT = t - now; best = el; }
+    });
+    if (best) best.querySelector('.deadline-badge').hidden = false;
+  }
+
   // Header shadow al scroll
   var header = document.querySelector('.site-header');
   if (header) {

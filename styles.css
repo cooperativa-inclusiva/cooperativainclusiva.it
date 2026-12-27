@@ -833,6 +833,19 @@ strong { font-weight: 700; }
 }
 .manifesto-text strong { color: var(--petrol); }
 
+/* Testo su una colonna sola, quando il secondo paragrafo è una riga */
+.manifesto-grid--stack { grid-template-columns: 1fr; gap: 1rem; max-width: 64ch; }
+/* Scadenze: due date grandi sotto una linea, la prossima con la targhetta */
+.deadlines { list-style: none; margin: clamp(2.5rem, 5vw, 4rem) 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.5rem, 3vw, 3rem); position: relative; z-index: 1; }
+.deadline { border-top: 3px solid var(--petrol-dark); padding-top: 1.1rem; display: flex; flex-direction: column; gap: .45rem; color: var(--petrol-dark); }
+.deadline-badge { align-self: flex-start; background: var(--petrol-dark); color: var(--ice); font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: .35rem .75rem; border-radius: var(--radius-pill); margin-bottom: .4rem; }
+/* la targhetta occupa spazio anche quando è nascosta, così le date restano allineate */
+.deadline-badge[hidden] { display: block; visibility: hidden; }
+.deadline-date { font-size: clamp(1.9rem, 3.4vw, 2.9rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; }
+.deadline-title { font-size: 1.15rem; font-weight: 700; line-height: 1.3; margin-top: .3rem; }
+.deadline-who { font-size: 1rem; line-height: 1.45; }
+@media (max-width: 760px) { .deadlines { grid-template-columns: 1fr; } .deadline-badge[hidden] { display: none; } }
+
 /* ============================================================= */
 /* APPROCCIO                                                     */
 /* ============================================================= */
