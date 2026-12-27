@@ -578,9 +578,6 @@ strong { font-weight: 700; }
 /* Variante a parole (non numeri): corpo più piccolo, sta su una riga */
 .kpi-list--words .kpi-num { font-size: clamp(1.4rem, 2.3vw, 1.9rem); line-height: 1.15; }
 .kpi-list--words .kpi-lbl { font-size: 1rem; }
-/* Blocco secondario dentro una sezione scura */
-.section-aside { margin-top: 3rem; padding-top: 2.5rem; border-top: 1px solid rgba(244,245,243,.18); }
-.section-aside-title { font-size: clamp(1.25rem, 2vw, 1.6rem); font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; margin: 0 0 1rem; color: var(--ice); }
 
 
 /* ============================================================= */
@@ -1007,6 +1004,23 @@ strong { font-weight: 700; }
   .step-num::after { display: none; }
   .step-num span { width: 64px; height: 64px; font-size: 1.25rem; }
   .method-goal { border-radius: var(--radius-lg); }
+}
+
+/* ============================================================= */
+/* COME INCARICARCI (saffron)                                    */
+/* ============================================================= */
+.hire .section-title { color: var(--petrol-dark); }
+/* sul giallo l'evidenziatore zafferano sparirebbe: qui è chiaro */
+.hire .section-title em { background-image: linear-gradient(var(--ice), var(--ice)); }
+.hire .card-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.hire .card { border-color: transparent; }
+.hire-note {
+  margin: clamp(2rem, 4vw, 3rem) 0 0;
+  max-width: 62ch;
+  font-size: var(--fs-lead);
+  line-height: 1.55;
+  font-weight: 600;
+  color: var(--petrol-dark);
 }
 
 /* ============================================================= */
