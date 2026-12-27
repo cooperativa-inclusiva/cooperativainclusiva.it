@@ -64,6 +64,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+  scroll-padding-top: 76px;   /* altezza dell'header sticky */
   overflow-x: hidden;
   overflow-x: clip;
 }
@@ -105,7 +106,7 @@ strong { font-weight: 700; }
   font-weight: 700; z-index: 9999;
   transition: top .2s var(--ease);
 }
-.skip-link:focus { top: 1rem; outline: 3px solid var(--saffron); outline-offset: 3px; }
+.skip-link:focus { top: 1rem; outline: 3px solid var(--petrol); outline-offset: 3px; }
 
 .visually-hidden {
   position: absolute !important; width: 1px; height: 1px;
@@ -114,10 +115,17 @@ strong { font-weight: 700; }
 }
 
 :focus-visible {
-  outline: 3px solid var(--saffron);
+  outline: 3px solid var(--petrol);
   outline-offset: 3px;
   border-radius: 4px;
 }
+/* L'anello di focus deve staccare di almeno 3:1 dallo sfondo (WCAG 1.4.11).
+   Zafferano su ice è 1.56:1: sui fondi chiari uso petrolio (11.2:1),
+   sui fondi scuri resta lo zafferano del brand (≥ 7.2:1). */
+.hero :focus-visible,
+.section-petrol :focus-visible,
+.card-accent :focus-visible,
+.site-footer :focus-visible { outline-color: var(--saffron); }
 
 ::selection { background: var(--saffron); color: var(--petrol-dark); }
 
@@ -153,32 +161,17 @@ strong { font-weight: 700; }
   gap: 1.5rem;
 }
 
+/* Logo ufficiale in SVG: prende il colore dal testo (petrolio nell'header,
+   ice nel footer). La guideline chiede almeno 150px di larghezza. */
 .brand {
-  display: inline-flex; align-items: baseline; gap: 0;
-  font-weight: 700; font-size: 1.5rem; letter-spacing: 0em;
+  display: inline-flex; align-items: center;
   color: var(--petrol);
-  position: relative;
-  padding-left: .58em;
 }
-/* Punto decorativo Braille: si posiziona a sinistra della "i"
-   all'altezza del corpo della lettera (mid x-height); insieme al
-   tittle naturale della "i" forma la coppia diagonale di punti
-   che identifica la lettera "i" nell'alfabeto Braille (punti 2 e 4). */
-.brand-mark {
-  position: absolute;
-  left: 0.33em;
-  bottom: .78em;          /* ≈ mid x-height per Atkinson Hyperlegible */
+.brand-logo {
   display: block;
-  width: .18em;
-  height: .18em;
+  width: 150px; height: auto;
+  fill: currentColor;
 }
-.braille-dot {
-  display: block;
-  width: 100%; height: 100%;
-  background: currentColor;
-  border-radius: 50%;
-}
-.brand-word { font-weight: 800; }
 
 .site-nav { display: flex; align-items: center; }
 .nav-list {
@@ -296,53 +289,36 @@ strong { font-weight: 700; }
   position: relative;
   background: var(--petrol);
   color: var(--ice);
-  padding-block: clamp(4rem, 8vw, 7rem) clamp(5rem, 10vw, 8rem);
+  /* niente padding in basso: la fascia scorrevole chiude l'hero e fa da
+     stacco con la sezione successiva, che è dello stesso petrolio */
+  padding-block: clamp(4rem, 8vw, 7rem) 0;
   overflow: hidden;
   isolation: isolate;
 }
 
-/* Strato decorativo: forme sage che richiamano il company profile
-   ("i" Braille, blob laterali). Sono in un layer separato a z-index 0
-   con pointer-events: none. Il contenuto testuale ha z-index > 1 e i
-   suoi container hanno bg petrol opaco esplicito, così che axe-core
-   possa risolvere il contrasto in modo deterministico. */
-.hero-decor {
-  position: absolute; inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-.hero-blob {
-  position: absolute;
-  right: -25vw; top: -10%;
-  width: 55vw; height: 130%;
-  background: var(--sage);
-  border-radius: 50% 0 0 50% / 60% 0 0 40%;
-  opacity: .95;
-}
-.hero-circle {
-  position: absolute;
-  left: -22vw; bottom: -28vw;
-  width: 22vw; height: 22vw;
-  max-width: 280px; max-height: 280px;
-  min-width: 140px; min-height: 140px;
-  background: var(--sage);
-  border-radius: 50%;
-  opacity: .9;
-}
-
+/* Testo a tutta larghezza, parola "inclusiva" in Braille sotto, in riga:
+   il titolo sta su tre righe e le CTA restano nella prima schermata. */
 .hero-grid {
   position: relative; z-index: 2;
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: clamp(2rem, 5vw, 5rem);
-  align-items: center;
-}
-@media (max-width: 920px) {
-  .hero-grid { grid-template-columns: 1fr; }
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2.5rem, 4vw, 3.5rem);
 }
 
-.hero-copy { max-width: 36ch; }
+
+/* La "i" Braille del logo, grande e in salvia, nello spazio libero a destra
+   del titolo: intera, mai tagliata. Solo dove c'è spazio accanto al testo. */
+.hero-sign { display: none; }
+@media (min-width: 921px) {
+  .hero-sign {
+    display: block;
+    position: absolute; z-index: -1;
+    right: var(--gutter); top: 4.25rem;
+    width: min(21vw, 300px); height: auto;
+    fill: var(--sage);
+    pointer-events: none;
+  }
+}
 
 .eyebrow {
   display: inline-flex; align-items: center; gap: .65rem;
@@ -421,18 +397,13 @@ strong { font-weight: 700; }
 .btn-arrow { transition: transform .25s var(--ease); }
 .btn:hover .btn-arrow { transform: translateX(4px); }
 
-/* ---------- HERO VISUAL — la "i" Braille gigante ---------- */
-.hero-visual {
-  position: relative;
-  display: flex; align-items: center; justify-content: center;
-  min-height: 360px;
-}
+/* ---------- HERO VISUAL — "inclusiva" in Braille, una cella per lettera ---------- */
+.hero-visual { position: relative; }
 .braille-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: clamp(1rem, 1.8vw, 1.75rem);
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: clamp(.6rem, 1.2vw, 1.1rem);
   width: 100%;
-  max-width: 460px;
 }
 .braille-cell {
   aspect-ratio: 2 / 3;
@@ -446,7 +417,7 @@ strong { font-weight: 700; }
   padding: 14% 22%;
   background: rgba(244,245,243,.06);
   border: 1.5px solid rgba(244,245,243,.18);
-  border-radius: 22px;
+  border-radius: 18px;
   position: relative;
   transition: background .3s var(--ease), border-color .3s var(--ease), transform .4s var(--ease);
 }
@@ -475,33 +446,15 @@ strong { font-weight: 700; }
 .braille-cell .d.on { background: var(--saffron); }
 .braille-cell:hover .d.on { transform: scale(1.15); }
 
-@media (max-width: 920px) {
-  .hero-visual { min-height: 280px; }
-  .braille-grid { max-width: 380px; }
-}
-@media (max-width: 720px) {
-  /* Su mobile le forme decorative dell'hero tagliavano lo schermo a metà
-     compromettendo la leggibilità: le rendiamo molto più contenute e
-     spostate fuori dall'area di lettura. */
-  .hero-blob {
-    right: -55vw;
-    top: auto; bottom: -10vw;
-    width: 90vw; height: 50vw;
-    opacity: .4;
-    border-radius: 50% 50% 0 0 / 80% 80% 0 0;
+/* Sotto i 600px nove celle in riga sarebbero troppo piccole: griglia 3×3 */
+@media (max-width: 600px) {
+  .braille-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: .75rem;
+    max-width: 320px;
+    margin-inline: auto;
   }
-  .hero-circle {
-    left: -28vw; bottom: -20vw;
-    width: 38vw; height: 38vw;
-    opacity: .35;
-  }
-}
-@media (max-width: 540px) {
-  .braille-grid { gap: .75rem; max-width: 320px; }
   .braille-cell { border-radius: 16px; }
-  /* Su schermi piccoli rimuoviamo del tutto le forme decorative:
-     sfondo petrolio pieno e leggibilità massima del testo. */
-  .hero-decor { display: none; }
 }
 
 /* ---------- HERO MARQUEE ---------- */
@@ -516,24 +469,57 @@ strong { font-weight: 700; }
      anche se forme decorative passano sotto a livello di stacking */
   background: var(--petrol);
 }
+/* Stato di base: elenco statico che va a capo, senza la copia usata per
+   il loop. Lo scorrimento parte solo quando lo script aggiunge
+   `.is-animated` (mai con prefers-reduced-motion) e mostra il pulsante
+   di pausa richiesto da WCAG 2.2.2. */
 .marquee-track {
-  display: flex; gap: 2.25rem;
+  display: flex; flex-wrap: wrap; gap: .5rem 2.25rem;
+  max-width: var(--container); margin-inline: auto;
+  padding-inline: var(--gutter);
   font-size: 1.1rem;
   font-weight: 600;
   letter-spacing: .02em;
   text-transform: lowercase;
   white-space: nowrap;
+}
+.marquee-track > :nth-child(n+14) { display: none; } /* copia per il loop + separatore finale */
+.marquee-track .sep { color: var(--saffron); }
+
+.hero-marquee.is-animated .marquee-track {
+  flex-wrap: nowrap; gap: 2.25rem;
+  max-width: none; margin-inline: 0;
+  padding-inline: 0;
   animation: marquee 38s linear infinite;
   will-change: transform;
 }
-.marquee-track .sep { color: var(--saffron); }
+.hero-marquee.is-animated .marquee-track > * { display: inline; }
+.hero.is-motion-paused .marquee-track,
+.hero.is-motion-paused .eyebrow-dot { animation-play-state: paused; }
 @keyframes marquee {
   from { transform: translateX(0); }
   to   { transform: translateX(-50%); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .marquee-track { animation: none; flex-wrap: wrap; }
+
+.marquee-toggle {
+  position: absolute; top: 50%; right: var(--gutter);
+  transform: translateY(-50%);
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; padding: 0;
+  background: var(--petrol);
+  color: var(--ice);
+  border: 1.5px solid rgba(244,245,243,.6);
+  border-radius: 50%;
+  /* alone petrolio: stacca il pulsante dal testo che gli scorre sotto */
+  box-shadow: 0 0 0 10px var(--petrol), 3rem 0 0 10px var(--petrol);
+  transition: border-color .25s var(--ease), background .25s var(--ease);
 }
+.marquee-toggle[hidden] { display: none; }
+.marquee-toggle:hover { background: var(--petrol-soft); border-color: var(--ice); }
+.marquee-toggle svg { width: 16px; height: 16px; fill: currentColor; }
+.marquee-toggle .icon-play { display: none; }
+.hero.is-motion-paused .marquee-toggle .icon-pause { display: none; }
+.hero.is-motion-paused .marquee-toggle .icon-play  { display: block; }
 
 /* ============================================================= */
 /* SECTION HELPERS                                               */
@@ -555,12 +541,6 @@ strong { font-weight: 700; }
 }
 .section-tag.dark  { color: var(--petrol-dark); }
 .section-tag.light { color: var(--ice); }
-/* Su sfondo sage (verde medio) ice non raggiunge 4.5:1 — uso petrol-dark
-   che con peso 700 e letter-spacing wide rimane leggibile e distintivo */
-/* petrol-dark è 4.07:1 su sage — appena sotto AA. Uso una tonalità
-   leggermente più scura (#022128) solo per i testi piccoli (≥ 4.5:1). */
-.section-sage .section-tag.light { color: #022128; }
-.section-sage .section-tag.light .braille-mark span { background: #022128; }
 .braille-mark {
   display: inline-flex; flex-direction: column; gap: 4px;
 }
@@ -586,26 +566,19 @@ strong { font-weight: 700; }
 /* em sui titoli: il colore del testo resta sempre alto contrasto;
    l'accento saffron è reso con un evidenziatore (highlight) sotto al
    testo, preservando l'identità visiva senza penalizzare la leggibilità. */
-.section-title em {
+.section-title em,
+.contact-title em {
   font-style: normal;
   font-weight: 800;
   color: inherit;
-  position: relative;
-  display: inline-block;
-  isolation: isolate;
+  /* Evidenziatore come sfondo dell'elemento inline: se il testo va a capo
+     ogni riga ha il suo tratto, largo quanto le parole (con ::after il
+     tratto finiva solo sotto l'ultima riga, a tutta larghezza). */
+  background: linear-gradient(var(--saffron), var(--saffron)) no-repeat
+              0 calc(100% - 0.05em) / 100% 0.22em;
+  -webkit-box-decoration-break: clone;
+          box-decoration-break: clone;
 }
-.section-title em::after {
-  content: "";
-  position: absolute;
-  left: -0.06em; right: -0.06em;
-  bottom: 0.05em;
-  height: 0.22em;
-  background: var(--saffron);
-  border-radius: 4px;
-  z-index: -1;
-}
-.section-petrol .section-title em::after,
-.section-sage   .section-title em::after { background: var(--saffron); }
 
 .section-body p,
 .section-lead {
@@ -618,10 +591,6 @@ strong { font-weight: 700; }
 .section-sage .section-body p strong { color: var(--saffron); }
 
 .section-lead.light { color: var(--ice); }
-/* Su sfondo sage il testo body deve essere scuro (4.5:1) — ice trasparente
-   non basta. #022128 dà 4.53:1 su sage #6E8B7F. */
-.section-sage .section-lead.light { color: #022128; }
-.section-sage .section-lead.light strong { color: #022128; }
 .section-sage .section-title.light { color: var(--ice); } /* titolo: large text → 3:1 */
 
 /* ============================================================= */
@@ -644,7 +613,7 @@ strong { font-weight: 700; }
 }
 #chi-siamo .container { position: relative; z-index: 1; }
 
-#chi-siamo .section-tag { color: var(--saffron); }
+.section-petrol .section-tag { color: var(--saffron); }
 /* Su sfondo petrolio il titolo va in ice, non in petrol */
 .section-petrol .section-title { color: var(--ice); }
 .section-sage   .section-title { color: var(--ice); }
@@ -743,9 +712,10 @@ strong { font-weight: 700; }
   border-bottom: 2px solid var(--saffron);
   padding-bottom: 2px;
   align-self: flex-start;
-  transition: gap .25s var(--ease), color .25s var(--ease);
+  transition: gap .25s var(--ease);
 }
-.card-link:hover { gap: .9rem; color: var(--saffron-deep); }
+/* niente cambio colore in hover: saffron-deep su ice sarebbe 2.15:1 */
+.card-link:hover { gap: .9rem; }
 
 .card-accent {
   background: var(--petrol);
@@ -907,153 +877,157 @@ strong { font-weight: 700; }
   font-size: clamp(18rem, 38vw, 36rem);
   font-weight: 800;
   line-height: .8;
-  color: rgba(244,245,243,.1);
+  color: rgba(244,245,243,.05);
   z-index: 0;
   pointer-events: none;
   letter-spacing: -0.05em;
 }
 #metodo .container { position: relative; z-index: 1; }
 
+/* Percorso in tre passi su fondo petrolio, senza card: tre punti grandi
+   collegati da una linea (il linguaggio dei punti Braille, come nel
+   company profile). Il salvia è solo decorazione; il punto zafferano
+   segna il passo che distingue la cooperativa. */
 .steps {
+  --step-gap: clamp(1.5rem, 3vw, 3rem);
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: clamp(1.5rem, 3vw, 2.5rem);
-  margin-top: 3rem;
-  padding-top: 3rem;
-  border-top: 1px solid rgba(244,245,243,.25);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--step-gap);
+  margin-top: clamp(2.5rem, 5vw, 4rem);
 }
 .step {
   display: flex; flex-direction: column; gap: .75rem;
   color: var(--ice);
 }
 .step-num {
-  display: inline-block;
-  font-size: .9rem;
-  font-weight: 700;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: #022128;
-  margin-bottom: .25rem;
+  display: flex; align-items: center; gap: .9rem;
+  margin-bottom: 1rem;
 }
+.step-num span {
+  display: inline-flex; align-items: center; justify-content: center;
+  flex: none;
+  width: 84px; height: 84px;
+  background: var(--sage);
+  color: var(--petrol);
+  border-radius: 50%;
+  font-weight: 800;
+  font-size: 1.6rem;
+  letter-spacing: .03em;
+}
+.step-num::after {
+  content: "";
+  flex: 1; height: 2px;
+  margin-right: calc(-1 * var(--step-gap));   /* arriva al punto successivo */
+  background: rgba(244,245,243,.25);
+}
+.step:last-child .step-num::after { display: none; }
 .step h3 {
   font-size: 1.5rem;
   font-weight: 800;
   margin: 0;
   color: var(--ice);
+  line-height: 1.25;
   letter-spacing: -0.01em;
 }
 .step p {
   font-size: 1rem;
   line-height: 1.55;
-  color: rgba(244,245,243,.85);
+  color: rgba(244,245,243,.85);   /* 8.57:1 su petrolio */
   margin: 0;
+}
+.step-featured .step-num span { background: var(--saffron); }
+.step-featured h3 { color: var(--saffron); }
+.step .step-flag {
+  font-size: var(--fs-eyebrow);
+  font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--saffron);
+  margin: 0 0 -.25rem;
+}
+/* Chiusura della sezione: l'obiettivo, in una fascia zafferano come nel
+   company profile (petrolio su zafferano 7.2:1). */
+.method-goal {
+  margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+  padding: 1.4rem clamp(1.5rem, 4vw, 3rem);
+  background: var(--saffron);
+  color: var(--petrol);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-lead);
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+.method-goal strong { font-weight: 800; }
+@media (max-width: 900px) {
+  .steps { grid-template-columns: 1fr; gap: 2.5rem; }
+  .step-num::after { display: none; }
+  .step-num span { width: 64px; height: 64px; font-size: 1.25rem; }
+  .method-goal { border-radius: var(--radius-lg); }
 }
 
 /* ============================================================= */
 /* CONTATTI                                                      */
 /* ============================================================= */
-.contact-card {
-  position: relative;
-  background: var(--petrol);
-  color: var(--ice);
-  border-radius: clamp(28px, 5vw, 56px);
-  padding: clamp(2.5rem, 6vw, 5rem);
-  overflow: hidden;
-  isolation: isolate;
-}
-.contact-card::before {
-  content: "";
-  position: absolute;
-  right: -10vw; top: -20%;
-  width: 38vw; height: 38vw;
-  max-width: 460px; max-height: 460px;
-  background: var(--saffron);
-  border-radius: 50%;
-  opacity: .14;
-  z-index: 0;
-}
-.contact-card::after {
-  content: "";
-  position: absolute;
-  left: -8vw; bottom: -18vw;
-  width: 32vw; height: 32vw;
-  max-width: 420px; max-height: 420px;
-  background: var(--sage);
-  border-radius: 50%;
-  opacity: .25;
-  z-index: 0;
-}
-.contact-card > * { position: relative; z-index: 1; }
-.contact-card .section-tag { color: var(--saffron); }
-
+/* Sezione a tutta larghezza, senza card: invito a sinistra, contatti a
+   destra come righe separate da linee. Tutto petrolio su ice (11.2:1). */
 .contact-title {
   font-size: var(--fs-h1);
   line-height: var(--lh-tight);
   font-weight: 800;
   letter-spacing: -0.025em;
   margin: 0 0 1.25rem;
-  color: var(--ice);
+  color: var(--petrol);
 }
-.contact-title em { font-style: normal; color: var(--saffron); font-weight: 800; }
-.contact-title .period { color: var(--saffron); }
-
 .contact-lead {
   font-size: var(--fs-lead);
   line-height: 1.55;
-  color: rgba(244,245,243,.85);
+  color: rgba(11,42,49,.78);
   max-width: 56ch;
-  margin: 0 0 clamp(2.5rem, 5vw, 3.5rem);
+  margin: 0 0 clamp(2rem, 4vw, 3rem);
+}
+@media (min-width: 901px) {
+  .contact {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(2.5rem, 6vw, 6rem);
+  }
+  .contact > * { grid-column: 1; }
+  .contact > .contact-list { grid-column: 2; grid-row: 1 / span 3; align-self: end; }
+  .contact-lead { margin-bottom: 0; }
 }
 
-.contact-list {
-  display: grid;
-  gap: 1rem;
-}
 .contact-item {
   display: grid;
-  grid-template-columns: minmax(110px, 160px) 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 1rem;
-  padding: 1.4rem 1.75rem;
-  background: rgba(244,245,243,.06);
-  border: 1.5px solid rgba(244,245,243,.18);
-  border-radius: var(--radius-pill);
-  transition: background .25s var(--ease), border-color .25s var(--ease);
-  min-height: 64px;
+  column-gap: 1rem; row-gap: .35rem;
+  padding: clamp(1.25rem, 2.5vw, 1.75rem) 0;
+  border-top: 1.5px solid rgba(16,58,68,.35);
+  color: var(--petrol);
+  transition: border-color .25s var(--ease);
 }
-.contact-item:not(.static):hover {
-  background: rgba(230,195,90,.12);
-  border-color: var(--saffron);
-}
+.contact-item:last-child { border-bottom: 1.5px solid rgba(16,58,68,.35); }
+.contact-item:hover { border-color: var(--petrol); }
 .contact-label {
+  grid-column: 1;
   font-size: .8rem;
   font-weight: 700;
   letter-spacing: .14em;
   text-transform: uppercase;
-  color: var(--saffron);
 }
 .contact-value {
-  font-size: clamp(1rem, 1.4vw, 1.2rem);
-  font-weight: 600;
-  color: var(--ice);
-  word-break: break-word;
+  grid-column: 1;
+  font-size: clamp(1.15rem, 1.95vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
 }
+.contact-item:hover .contact-value { text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: .08em; }
 .contact-arrow {
-  font-size: 1.25rem;
-  color: var(--saffron);
+  grid-column: 2; grid-row: 1 / span 2;
+  font-size: 1.5rem;
   transition: transform .25s var(--ease);
 }
 .contact-item:hover .contact-arrow { transform: translateX(6px); }
-.contact-item.static .contact-arrow { display: none; }
-
-@media (max-width: 600px) {
-  .contact-item {
-    grid-template-columns: 1fr auto;
-    border-radius: var(--radius-lg);
-    padding: 1.2rem 1.4rem;
-  }
-  .contact-label { grid-column: 1 / -1; }
-}
 
 /* ============================================================= */
 /* FOOTER                                                        */
@@ -1071,7 +1045,8 @@ strong { font-weight: 700; }
 }
 @media (max-width: 760px) { .footer-inner { grid-template-columns: 1fr; } }
 
-.footer-brand .brand { color: var(--ice); font-size: 1.65rem; }
+.footer-brand .brand { color: var(--ice); }
+.footer-brand .brand-logo { width: 170px; }
 .footer-tag {
   margin-top: 1rem;
   font-size: 1rem;
@@ -1159,7 +1134,16 @@ strong { font-weight: 700; }
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* In stampa le sezioni non ancora scrollate resterebbero invisibili */
+@media print {
+  .reveal,
+  .hero-title, .hero-lead, .hero-cta, .eyebrow, .braille-cell {
+    opacity: 1 !important; transform: none !important; animation: none !important;
+  }
+  .marquee-toggle { display: none; }
+}
+
 /* High contrast / forced colors safety */
 @media (forced-colors: active) {
-  .btn, .card, .principle, .contact-item { border: 1px solid CanvasText; }
+  .btn, .card, .principle { border: 1px solid CanvasText; }
 }
